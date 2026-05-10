@@ -1,0 +1,127 @@
+stereo_tensor_pipeline:
+  ros__parameters:
+    # VINS-Fusion style sensor block, adapted to ROS 2 parameter syntax.
+    # Keep calibration-related values together: topics, time offset, IMU noise,
+    # camera-IMU extrinsics, and image size.
+    vins:
+      imu: true
+      num_of_cam: 2
+      imu_topic: /imu/data_raw
+      image0_topic: /left/image_rect
+      image1_topic: /right/image_rect
+      output_path: /home/yusy/.ros/vins_ocams
+
+      # The split node publishes rectified mono images at this size for the
+      # SLAM pipeline. Use /left/image_raw and /right/image_raw separately when
+      # recording calibration bags.
+      image_width: 640
+      image_height: 480
+
+      # VINS-Fusion's temporal offset parameter. This node applies td as a fixed
+      # camera-to-IMU timestamp correction; online td estimation is not enabled.
+      estimate_td: false
+      td: 0.0
+
+      # Allan variance values for oCamS IMU. Names mirror VINS-Fusion:
+      # acc_n/gyr_n are noise densities, acc_w/gyr_w are random walks.
+      acc_n: 0.0021281861
+      gyr_n: 0.0000932674
+      acc_w: 0.0001499256
+      gyr_w: 0.0000011216
+      g_norm: 9.81
+
+      # body_T_cam follows VINS-Fusion convention: IMU/body <- camera.
+      # The pipeline internally uses IMU -> camera rotation, so it transposes
+      # the rotation part when use_body_T_cam0 is true.
+      use_body_T_cam0: true
+      body_T_cam0: [
+         0.0, -1.0,  0.0, 0.0,
+         0.0,  0.0, -1.0, 0.0,
+         1.0,  0.0,  0.0, 0.0,
+         0.0,  0.0,  0.0, 1.0
+      ]
+      body_T_cam1: [
+         0.0, -1.0,  0.0, 0.0,
+         0.0,  0.0, -1.0, 0.0,
+         1.0,  0.0,  0.0, 0.122407941,
+         0.0,  0.0,  0.0, 1.0
+      ]
+
+      # Feature-tracker style knobs inspired by VINS-Fusion. max_cnt maps to
+      # SuperPoint max_keypoints in this pipeline.
+      max_cnt: 384
+      min_dist: 30
+      freq: 10
+      F_threshold: 1.0
+      show_track: true
+      flow_back: true
+
+    # Existing pipeline parameters kept for the parts that are not one-to-one
+    # VINS-Fusion config fields.
+    cam_imu_time_offset: 0.0
+
+    imu:
+      acc_noise_density: 0.0021281861
+      gyro_noise_density: 0.0000932674
+      acc_random_walk: 0.0001499256
+      gyro_random_walk: 0.0000011216
+      integration_sigma: 0.0001
+
+    fx: 476.879585
+    fy: 635.839447
+    cx: 299.403744
+    cy: 231.126867
+    baseline: 0.122407941
+
+    imu_cam_rotation: [
+       0.0,  0.0,  1.0,
+      -1.0,  0.0,  0.0,
+       0.0, -1.0,  0.0
+    ]
+
+    initial_frames_no_bias_estimation: 10
+    max_consecutive_failures: 30
+
+    vio:
+      min_inliers_for_update: 12
+
+    triangulation:
+      min_disparity: 1.0
+      max_epipolar_error: 2.0
+
+    mapping:
+      enable: false
+      voxel_size: 0.05
+
+    output:
+      publish_base_link_odometry: true
+      world_frame_id: world
+      base_frame_id: base_link
+      camera_frame_id: camera_frame
+
+    processing:
+      image_width: 640
+      image_height: 480
+      input_qos_depth: 1
+      sync_queue_size: 2
+      sync_slop: 0.02
+      frame_stride: 1
+      max_frame_age_sec: 0.0
+
+    topics:
+      left_image: /left/image_rect
+      right_image: /right/image_rect
+      imu: /imu/data_raw
+
+    metrics:
+      enable_csv: true
+      csv_path: ""
+      flush_every: 10
+
+    superpoint:
+      max_keypoints: 384
+      keypoint_threshold: 0.005
+
+    superglue:
+      match_threshold: 0.15
+      sinkhorn_iterations: 10

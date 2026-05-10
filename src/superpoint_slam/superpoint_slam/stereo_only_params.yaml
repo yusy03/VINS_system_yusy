@@ -1,0 +1,104 @@
+stereo_tensor_pipeline:
+  ros__parameters:
+    vins:
+      imu: false
+      num_of_cam: 2
+      image0_topic: /left/image_rect
+      image1_topic: /right/image_rect
+      image_width: 640
+      image_height: 480
+      max_cnt: 384
+
+    fx: 476.879585
+    fy: 635.839447
+    cx: 299.403744
+    cy: 231.126867
+    baseline: 0.122407941
+
+    max_consecutive_failures: 30
+
+    vio:
+      min_inliers_for_update: 12
+
+    triangulation:
+      min_disparity: 2.0
+      max_epipolar_error: 1.5
+
+    vo:
+      max_translation_per_frame_m: 0.15
+      max_rotation_per_frame_deg: 10.0
+      max_velocity_mps: 1.5
+
+    mapping:
+      enable: true
+      voxel_size: 0.05
+      min_depth_m: 0.2
+      max_depth_m: 3.0
+      max_abs_x_m: 2.0
+      max_abs_y_m: 1.5
+      current_cloud_use_filtered_points: true
+      clear_current_cloud_on_tracking_lost: true
+      keyframe_min_translation_m: 0.05
+      keyframe_min_rotation_deg: 3.0
+      keyframe_min_inliers: 80
+      keyframe_max_reprojection_error_px: 2.5
+      keyframe_max_epipolar_error_px: 2.0
+      keyframe_min_points: 30
+      clear_on_start: true
+      clear_on_reset: true
+      save_directory: /home/yusy/.ros/maps
+      save_on_shutdown: false
+      trajectory_max_length: 5000
+
+    trajectory:
+      save_directory: /home/yusy/.ros/trajectories
+      save_format: tum
+      save_on_shutdown: false
+
+    loop_closure:
+      enable: true
+      similarity_threshold: 0.88
+      min_keyframe_gap: 10
+      max_candidates: 200
+      min_visual_inliers: 80
+
+    calibration_diagnostics:
+      enable: true
+      epipolar_warn_px: 1.5
+      min_valid_depth_points: 50
+      depth_median_min_m: 0.2
+      depth_median_max_m: 8.0
+      log_period_sec: 2.0
+
+    output:
+      publish_base_link_odometry: true
+      publish_current_cloud: false
+      world_frame_id: world
+      base_frame_id: base_link
+      camera_frame_id: camera_frame
+
+    processing:
+      image_width: 640
+      image_height: 480
+      input_qos_depth: 1
+      sync_queue_size: 2
+      sync_slop: 0.02
+      frame_stride: 1
+      max_frame_age_sec: 0.0
+
+    topics:
+      left_image: /left/image_rect
+      right_image: /right/image_rect
+
+    metrics:
+      enable_csv: true
+      csv_path: ""
+      flush_every: 10
+
+    superpoint:
+      max_keypoints: 384
+      keypoint_threshold: 0.005
+
+    superglue:
+      match_threshold: 0.15
+      sinkhorn_iterations: 10

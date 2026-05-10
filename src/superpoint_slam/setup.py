@@ -14,6 +14,9 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('superpoint_slam/*_launch.py')),
         (os.path.join('share', package_name, 'config'), glob('superpoint_slam/*.yaml')),
+        (os.path.join('share', package_name, 'scripts'), glob('scripts/*.sh')),
+        (os.path.join('share', package_name, 'docs'), glob('docs/*.md')),
+        (os.path.join('share', package_name, 'docker', 'kalibr'), glob('docker/kalibr/*')),
     ],
     package_data={
         'superpoint_slam': ['models/weights/*.pth'],

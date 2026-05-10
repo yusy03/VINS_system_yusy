@@ -2,25 +2,7 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import TransformStamped
 from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
-import math
-
-def quaternion_from_euler(roll, pitch, yaw):
-    """
-    Euler angles (roll, pitch, yaw)를 Quaternion으로 변환하는 헬퍼 함수
-    """
-    cy = math.cos(yaw * 0.5)
-    sy = math.sin(yaw * 0.5)
-    cp = math.cos(pitch * 0.5)
-    sp = math.sin(pitch * 0.5)
-    cr = math.cos(roll * 0.5)
-    sr = math.sin(roll * 0.5)
-
-    q = [0] * 4
-    q[0] = sr * cp * cy - cr * sp * sy  # x
-    q[1] = cr * sp * cy + sr * cp * sy  # y
-    q[2] = cr * cp * sy - sr * sp * cy  # z
-    q[3] = cr * cp * cy + sr * sp * sy  # w
-    return q
+from scipy.spatial.transform import Rotation as R_scipy
 
 class OCamSStaticTFNode(Node):
     def __init__(self):
@@ -58,11 +40,12 @@ class OCamSStaticTFNode(Node):
         pitch = self.get_parameter('pitch').get_parameter_value().double_value
         yaw = self.get_parameter('yaw').get_parameter_value().double_value
 
-        quat = quaternion_from_euler(roll, pitch, yaw)
-        t.transform.rotation.x = quat[0]
-        t.transform.rotation.y = quat[1]
-        t.transform.rotation.z = quat[2]
-        t.transform.rotation.w = quat[3]
+        # scipy 라이브러리를 사용하여 더 표준적이고 안정적인 방식으로 변환합니다.
+        q = R_scipy.from_euler('xyz', [roll, pitch, yaw]).as_quat() # [x, y, z, w]
+        t.transform.rotation.x = q[0]
+        t.transform.rotation.y = q[1]
+        t.transform.rotation.z = q[2]
+        t.transform.rotation.w = q[3]
 
         # Static TF 발행 (한 번만 발행하면 ROS 네트워크 상에 지속적으로 유지됨)
         self.tf_static_broadcaster.sendTransform(t)

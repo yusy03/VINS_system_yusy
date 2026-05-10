@@ -1,0 +1,14 @@
+imu0:
+  rostopic: /imu/data_raw
+  update_rate: 100.0
+
+  accelerometer_noise_density: 0.0021281861
+  accelerometer_random_walk: 0.0001499256
+  gyroscope_noise_density: 0.0000932674
+  gyroscope_random_walk: 0.0000011216
+
+  T_i_b:
+    - [1.0, 0.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0, 0.0]
+    - [0.0, 0.0, 1.0, 0.0]
+    - [0.0, 0.0, 0.0, 1.0]

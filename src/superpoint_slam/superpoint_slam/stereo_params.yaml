@@ -1,8 +1,94 @@
 stereo_tensor_pipeline:
   ros__parameters:
-    cam_imu_time_offset: 0.02   # 카메라와 IMU의 시간 오프셋 (단위: 초)
-    fx: 320.0                   # 초점거리 x
-    fy: 320.0                   # 초점거리 y
-    cx: 320.0                   # 주점 x
-    cy: 240.0                   # 주점 y
-    baseline: 0.12              # 스테레오 카메라 간격 (단위: m)
+    # [캘리브레이션 필수] 카메라와 IMU의 시간 오프셋 (단위: 초)
+    # Kalibr와 같은 도구를 사용하여 정밀하게 측정해야 합니다. 양수/음수 모두 가능합니다.
+    cam_imu_time_offset: 0.0
+
+    # [캘리브레이션 필수] IMU Allan variance 결과값
+    # allan_variance_ros2/imu_utils/Kalibr 형식의 결과를 아래 이름에 맞춰 옮겨 적습니다.
+    # 임시값: /home/yusy/imu_allan/ocams_imu_static_20260509_145735, 01:47:41, 약 100Hz
+    imu:
+      acc_noise_density: 0.0021281861   # accelerometer_noise_density 또는 acc_n [m/s^2/sqrt(Hz)]
+      gyro_noise_density: 0.0000932674  # gyroscope_noise_density 또는 gyr_n [rad/s/sqrt(Hz)]
+      acc_random_walk: 0.0001499256     # accelerometer_random_walk 또는 acc_w [m/s^3/sqrt(Hz)]
+      gyro_random_walk: 0.0000011216    # gyroscope_random_walk 또는 gyr_w [rad/s^2/sqrt(Hz)]
+      integration_sigma: 0.0001
+
+    # [캘리브레이션 필수] 스테레오 카메라 내부 파라미터 (Intrinsics)
+    # 현재 값은 2026-05-09 스테레오 캘리브레이션의 rectified projection matrix(P)를
+    # 아래 processing.image_width/height로 스케일한 값입니다.
+    fx: 476.879585              # 953.759171 * (640 / 1280)
+    fy: 635.839447              # 953.759171 * (480 / 720)
+    cx: 299.403744              # 598.807487 * (640 / 1280)
+    cy: 231.126867              # 346.690300 * (480 / 720)
+
+    # [캘리브레이션 필수] 스테레오 카메라 외부 파라미터 (Extrinsics)
+    # 두 카메라 렌즈 중심 사이의 물리적 거리(단위: m)입니다. 자로 정밀하게 측정해야 합니다.
+    # 2026-05-09 스테레오 캘리브레이션 기준: -P_right[0,3] / P_right[0,0]
+    baseline: 0.122407941
+
+    # [캘리브레이션 필수] IMU-카메라 좌표계 변환 회전 행렬 (Extrinsics)
+    # IMU 좌표계를 ROS 표준 카메라 좌표계(x-right, y-down, z-forward)로 변환합니다.
+    # 아래는 oCamS-1MGN-U의 일반적인 축(IMU: x-fwd, y-left, z-up)을 가정한 예시입니다.
+    # 수학적으로 방향을 뒤집은(Transposed) 회전 행렬
+    imu_cam_rotation: [
+       0.0,  0.0,  1.0,
+      -1.0,  0.0,  0.0,
+       0.0, -1.0,  0.0
+    ]
+
+    # VIO 초기화 안정성을 위해, 지정된 프레임 수 동안은 IMU 바이어스 추정을 비활성화합니다.
+    initial_frames_no_bias_estimation: 10
+
+    # [안정성] 연속된 트래킹 실패가 이 횟수를 초과하면 VIO 시스템을 자동으로 리셋합니다.
+    max_consecutive_failures: 30 # 10에서 30으로 증가
+
+    # [VIO 안정성] 큰 회전에서 추적이 너무 쉽게 끊기지 않도록 업데이트 기준을 완화합니다.
+    vio:
+      min_inliers_for_update: 12
+
+    # [안정성] 3D 좌표 계산(Triangulation) 관련 파라미터
+    triangulation:
+      min_disparity: 1.0 # 최소 시차(pixel). 이 값보다 작은 시차를 가진 포인트는 너무 멀어 신뢰할 수 없다고 판단하여 제외합니다.
+      max_epipolar_error: 2.0 # Rectified stereo 기준 y좌표 차이 허용값(px). 크게 나오면 캘리브레이션/rectification 문제입니다.
+
+    # [추가] 맵핑(Mapping) 관련 파라미터
+    mapping:
+      enable: false # True로 설정하면 월드 좌표계 기준의 누적 맵(/world/point_cloud)을 생성합니다. 실시간성 우선 시 false 권장.
+      voxel_size: 0.05 # Voxel Grid 필터의 크기 (단위: m). 작을수록 맵이 촘촘해지지만 무거워집니다.
+
+    # [저지연 튜닝] 오래된 카메라 프레임이 쌓이지 않도록 최신 프레임 위주로 처리합니다.
+    processing:
+      image_width: 640
+      image_height: 480
+      input_qos_depth: 1
+      sync_queue_size: 2
+      sync_slop: 0.02
+      frame_stride: 1
+      max_frame_age_sec: 0.0
+
+    topics:
+      left_image: /left/image_rect
+      right_image: /right/image_rect
+
+    # [실험 기록] 처리시간, 매칭 수, PnP inlier 등을 CSV로 저장합니다.
+    metrics:
+      enable_csv: true
+      csv_path: ""
+      flush_every: 10
+
+    # [성능 튜닝] SuperPoint/SuperGlue 모델 파라미터
+    # 이 값들을 조절하여 성능과 정확도 사이의 균형을 맞출 수 있습니다.
+    superpoint:
+      # 이미지 당 추출할 최대 특징점 수. 낮출수록 속도가 빨라지지만, 트래킹 안정성이 감소할 수 있습니다.
+      # 장면이 크게 바뀔 때의 안정성을 위해 값을 높입니다. (권장: 512 ~ 1024)
+      max_keypoints: 384
+      # 특징점 검출을 위한 임계값. 높일수록 특징점 수가 줄어듭니다. (기본값: 0.005)
+      keypoint_threshold: 0.005
+
+    superglue:
+      # 두 특징점이 매칭되었다고 판단하는 임계값. (기본값: 0.2)
+      match_threshold: 0.15
+      # 매칭 알고리즘(Sinkhorn) 반복 횟수. 낮출수록 속도가 빨라지지만, 매칭 정확도가 약간 감소할 수 있습니다.
+      # (기본값: 20, 권장: 10~20)
+      sinkhorn_iterations: 10

@@ -1,0 +1,6 @@
+# Example only. Measure your printed board and edit before calibration.
+target_type: aprilgrid
+tagCols: 6
+tagRows: 6
+tagSize: 0.088
+tagSpacing: 0.3
