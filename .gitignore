@@ -4,3 +4,39 @@ log/
 **/__pycache__/
 .vscode/
 bags/
+results/
+ros_logs/
+external/
+symlink_install_manifest.txt
+
+# Datasets, recordings, generated artifacts
+*.bag
+*.db3
+*.mcap
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.mp4
+*.avi
+*.mov
+*.png
+*.jpg
+*.jpeg
+
+# Model weights / exported networks
+*.pt
+*.pth
+*.onnx
+*.engine
+*.ckpt
+
+# Local third-party checkouts. Add these as submodules only if needed.
+src/LightGlue/
+src/ORB_SLAM3/
+src/Pangolin/
+src/VINS-Fusion/
+src/VINS-Fusion-ROS2/
+src/da3/
+src/monocular_streetsurf_mapping/
+src/orbslam3_ros2_bridge/

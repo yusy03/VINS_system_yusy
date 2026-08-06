@@ -3,7 +3,7 @@
 <package format="3">
   <name>superpoint_slam</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Deep feature stereo Visual Odometry and ORB-SLAM3 comparison.</description>
   <maintainer email="yusy@todo.todo">yusy</maintainer>
   <license>TODO: License declaration</license>
 
@@ -15,6 +15,7 @@
   <depend>nav_msgs</depend>
   <depend>visualization_msgs</depend>
   <depend>cv_bridge</depend>
+  <exec_depend>python3-pyqt5</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

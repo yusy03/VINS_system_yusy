@@ -1,0 +1,83 @@
+stereo_vo_comparison:
+  ros__parameters:
+    topics:
+      left_image: /left/image_rect
+      right_image: /right/image_rect
+      left_camera_info: /left/camera_info
+      right_camera_info: /right/camera_info
+
+    processing:
+      image_width: 640
+      image_height: 480
+      input_qos_depth: 1
+      sync_queue_size: 2
+      sync_slop: 0.02
+      frame_stride: 1
+
+    camera:
+      fx: 476.879585
+      fy: 635.839447
+      cx: 299.403744
+      cy: 231.126867
+      baseline: 0.122407941
+      use_camera_info: false
+
+    methods:
+      enable_deep: true
+
+    # Initial experiment condition: visual-only.
+    # The comparison node intentionally does not consume IMU yet, but the
+    # parameter is kept as an explicit extension point for later VIO work.
+    imu:
+      enable: false
+
+    superpoint:
+      max_keypoints: 384
+      keypoint_threshold: 0.005
+      nms_radius: 4
+
+    # auto uses LightGlue if the Python package is installed; otherwise it
+    # falls back to the SuperGlue weights already included in this repository.
+    deep:
+      matcher: auto
+
+    superglue:
+      weights: indoor
+      match_threshold: 0.15
+      sinkhorn_iterations: 10
+
+    triangulation:
+      min_disparity: 2.0
+      max_epipolar_error: 1.5
+
+    ransac:
+      stereo_reproj_threshold_px: 1.5
+      stereo_confidence: 0.99
+      pnp_reprojection_error_px: 3.0
+      pnp_iterations: 100
+      pnp_confidence: 0.99
+
+    vo:
+      min_pnp_correspondences: 8
+      min_pnp_inliers: 12
+      max_translation_per_frame_m: 0.15
+      max_rotation_per_frame_deg: 10.0
+      stability_window: 30
+
+    output:
+      world_frame_id: world
+      convert_optical_to_ros: false
+      publish_tf: true
+      publish_match_images: true
+      publish_dashboard: true
+      publish_point_clouds: true
+      publish_map_points: true
+
+    point_cloud:
+      max_map_points: 20000
+      max_depth_m: 80.0
+
+    metrics:
+      enable_csv: true
+      csv_path: ""
+      flush_every: 10

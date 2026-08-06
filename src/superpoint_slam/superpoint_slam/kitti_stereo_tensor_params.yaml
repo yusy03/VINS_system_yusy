@@ -1,0 +1,197 @@
+stereo_tensor_pipeline:
+  ros__parameters:
+    vins:
+      imu: false
+      num_of_cam: 2
+      image0_topic: /left/image_rect
+      image1_topic: /right/image_rect
+      image_width: 0
+      image_height: 0
+      max_cnt: 1024
+
+    # KITTI odometry sequence 00-10 grayscale stereo calibration.
+    fx: 718.856
+    fy: 718.856
+    cx: 607.1928
+    cy: 185.2157
+    baseline: 0.5371657
+
+    max_consecutive_failures: 30
+
+    vio:
+      min_inliers_for_update: 20
+
+    triangulation:
+      min_disparity: 1.0
+      max_epipolar_error: 1.5
+
+    vo:
+      max_translation_per_frame_m: 2.0
+      max_rotation_per_frame_deg: 8.0
+      max_velocity_mps: 30.0
+      pnp_reprojection_error_px: 2.0
+      pnp_iterations: 200
+      pnp_confidence: 0.995
+      translation_scale: 1.0
+      require_forward_motion: true
+      min_forward_fraction: 0.25
+      max_direction_change_deg: 45.0
+      direction_gate_min_translation_m: 0.2
+      rotation_check:
+        enable: true
+        replace_with_essential: false
+        reject_inconsistent: true
+        min_inliers: 80
+        min_inlier_ratio: 0.25
+        max_epipolar_error_px: 1.0
+        disagreement_deg: 1.5
+        reject_disagreement_deg: 2.5
+
+    motion_ba:
+      enable: true
+      min_inliers: 20
+      max_iterations: 20
+      epsilon: 0.000001
+
+    sliding_window_ba:
+      enable: true
+      window_size: 5
+      min_observations: 80
+      max_observations_per_frame: 160
+      observation_gate_px: 5.0
+      joint_optimize_landmarks: false
+      joint_max_landmarks: 80
+      joint_min_track_observations: 3
+      joint_interval_frames: 5
+      landmark_prior_sigma_m: 0.30
+      max_iterations: 15
+      huber_loss_px: 3.0
+      max_reprojection_error_px: 2.2
+      min_error_improvement_px: 0.05
+      min_error_improvement_ratio: 0.03
+      pose_prior_translation_sigma_m: 1.0
+      pose_prior_rotation_sigma_deg: 10.0
+      max_correction_m: 1.0
+      max_correction_deg: 8.0
+
+    tracking:
+      use_keyframe_references: false
+      keyframe_fallback_only: true
+      previous_min_inliers: 120
+      previous_max_reprojection_error_px: 1.2
+      recent_keyframes: 5
+      min_keyframe_reference_inliers: 80
+
+    mapping:
+      enable: true
+      voxel_size: 0.10
+      min_depth_m: 1.0
+      max_depth_m: 80.0
+      max_abs_x_m: 0.0
+      max_abs_y_m: 0.0
+      current_cloud_use_filtered_points: true
+      clear_current_cloud_on_tracking_lost: true
+      keyframe_min_translation_m: 1.0
+      keyframe_min_rotation_deg: 5.0
+      keyframe_min_inliers: 40
+      keyframe_max_reprojection_error_px: 3.0
+      keyframe_max_epipolar_error_px: 1.5
+      keyframe_min_points: 40
+      clear_on_start: true
+      clear_on_reset: true
+      save_directory: /home/yusy/.ros/maps
+      save_on_shutdown: false
+      trajectory_max_length: 5000
+
+    trajectory:
+      save_directory: /home/yusy/.ros/trajectories
+      save_format: tum
+      save_on_shutdown: false
+
+    visualization:
+      clear_on_start: true
+      startup_clear_repeats: 5
+
+    loop_closure:
+      enable: true
+      similarity_threshold: 0.90
+      min_keyframe_gap: 20
+      max_candidates: 1200
+      sliding_window_enable: true
+      sliding_window_size: 1200
+      top_k_candidates: 20
+      min_visual_inliers: 40
+      min_geometric_inliers: 100
+      max_reprojection_error_px: 1.6
+
+    pose_graph:
+      enable: true
+      optimize_on_loop: true
+      prior_sigma: 0.001
+      odom_translation_sigma: 0.20
+      odom_rotation_sigma: 0.10
+      loop_translation_sigma: 0.05
+      loop_rotation_sigma: 0.05
+      loop_adaptive_noise_enable: false
+      loop_min_sigma: 0.015
+      loop_max_sigma: 0.08
+      loop_reference_inliers: 200.0
+      loop_reference_reprojection_px: 1.0
+      loop_huber_k: 1.5
+      max_latest_correction_m: 45.0
+      max_latest_correction_deg: 25.0
+      max_keyframe_correction_m: 90.0
+      output_smoothing_enable: true
+      output_smoothing_frames: 20
+      output_smoothing_min_translation_m: 0.5
+      output_smoothing_min_rotation_deg: 5.0
+
+    calibration_diagnostics:
+      enable: true
+      epipolar_warn_px: 1.5
+      min_valid_depth_points: 50
+      depth_median_min_m: 1.0
+      depth_median_max_m: 80.0
+      log_period_sec: 2.0
+
+    output:
+      publish_base_link_odometry: true
+      publish_current_cloud: false
+      world_frame_id: world
+      base_frame_id: base_link
+      camera_frame_id: camera_frame
+
+    processing:
+      image_width: 0
+      image_height: 0
+      input_qos_depth: 100
+      image_reliability: reliable
+      sync_queue_size: 100
+      sync_slop: 0.05
+      frame_stride: 1
+      max_frame_age_sec: 0.0
+
+    topics:
+      left_image: /left/image_rect
+      right_image: /right/image_rect
+
+    metrics:
+      enable_csv: true
+      csv_path: ""
+      flush_every: 10
+
+    superpoint:
+      max_keypoints: 1024
+      keypoint_threshold: 0.005
+
+    deep:
+      matcher: auto
+
+    vins_external_features:
+      enable: false
+      topic: /feature_tracker/feature
+      max_count: 0
+
+    superglue:
+      match_threshold: 0.15
+      sinkhorn_iterations: 10

@@ -47,6 +47,12 @@ stereo_tensor_pipeline:
     vio:
       min_inliers_for_update: 12
 
+    motion_ba:
+      enable: true
+      min_inliers: 12
+      max_iterations: 20
+      epsilon: 0.000001
+
     # [안정성] 3D 좌표 계산(Triangulation) 관련 파라미터
     triangulation:
       min_disparity: 1.0 # 최소 시차(pixel). 이 값보다 작은 시차를 가진 포인트는 너무 멀어 신뢰할 수 없다고 판단하여 제외합니다.
@@ -56,6 +62,30 @@ stereo_tensor_pipeline:
     mapping:
       enable: false # True로 설정하면 월드 좌표계 기준의 누적 맵(/world/point_cloud)을 생성합니다. 실시간성 우선 시 false 권장.
       voxel_size: 0.05 # Voxel Grid 필터의 크기 (단위: m). 작을수록 맵이 촘촘해지지만 무거워집니다.
+
+    visualization:
+      clear_on_start: true
+      startup_clear_repeats: 5
+
+    loop_closure:
+      enable: true
+      similarity_threshold: 0.88
+      min_keyframe_gap: 10
+      max_candidates: 200
+      sliding_window_enable: true
+      sliding_window_size: 200
+      min_visual_inliers: 80
+      min_geometric_inliers: 30
+      max_reprojection_error_px: 3.0
+
+    pose_graph:
+      enable: true
+      optimize_on_loop: true
+      prior_sigma: 0.001
+      odom_translation_sigma: 0.08
+      odom_rotation_sigma: 0.08
+      loop_translation_sigma: 0.03
+      loop_rotation_sigma: 0.03
 
     # [저지연 튜닝] 오래된 카메라 프레임이 쌓이지 않도록 최신 프레임 위주로 처리합니다.
     processing:
@@ -85,6 +115,10 @@ stereo_tensor_pipeline:
       max_keypoints: 384
       # 특징점 검출을 위한 임계값. 높일수록 특징점 수가 줄어듭니다. (기본값: 0.005)
       keypoint_threshold: 0.005
+
+    deep:
+      # auto는 LightGlue가 설치되어 있으면 LightGlue를 사용하고, 실패하면 SuperGlue로 fallback합니다.
+      matcher: auto # auto/lightglue/superglue
 
     superglue:
       # 두 특징점이 매칭되었다고 판단하는 임계값. (기본값: 0.2)

@@ -93,6 +93,30 @@ stereo_tensor_pipeline:
       enable: false
       voxel_size: 0.05
 
+    visualization:
+      clear_on_start: true
+      startup_clear_repeats: 5
+
+    loop_closure:
+      enable: true
+      similarity_threshold: 0.88
+      min_keyframe_gap: 10
+      max_candidates: 200
+      sliding_window_enable: true
+      sliding_window_size: 200
+      min_visual_inliers: 80
+      min_geometric_inliers: 30
+      max_reprojection_error_px: 3.0
+
+    pose_graph:
+      enable: true
+      optimize_on_loop: true
+      prior_sigma: 0.001
+      odom_translation_sigma: 0.08
+      odom_rotation_sigma: 0.08
+      loop_translation_sigma: 0.03
+      loop_rotation_sigma: 0.03
+
     output:
       publish_base_link_odometry: true
       world_frame_id: world
@@ -121,6 +145,9 @@ stereo_tensor_pipeline:
     superpoint:
       max_keypoints: 384
       keypoint_threshold: 0.005
+
+    deep:
+      matcher: auto # auto/lightglue/superglue
 
     superglue:
       match_threshold: 0.15

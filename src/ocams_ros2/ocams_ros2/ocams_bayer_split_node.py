@@ -27,16 +27,16 @@ class OCamSBayerSplitNode(Node):
         self.right_info = self.load_camera_info('right.yaml')
         self.left_rect_maps = None
         self.right_rect_maps = None
-        self.rect_width = int(self.declare_parameter('rect_width', 640).value)
-        self.rect_height = int(self.declare_parameter('rect_height', 480).value)
-        self.publish_raw_images = bool(self.declare_parameter('publish_raw_images', True).value)
+        self.rect_width = int(self.declare_parameter('rect_width', 1280).value)
+        self.rect_height = int(self.declare_parameter('rect_height', 720).value)
+        self.publish_raw_images = bool(self.declare_parameter('publish_raw_images', False).value)
         self.logged_input_format = False
 
         self.subscription = self.create_subscription(
             Image,
             'image_raw',
             self.image_callback,
-            qos_profile_sensor_data
+            qos_profile_sensor_data,
         )
 
         self.get_logger().info('oCamS Bayer split node started')

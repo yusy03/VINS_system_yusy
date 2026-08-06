@@ -29,6 +29,12 @@ stereo_tensor_pipeline:
       max_rotation_per_frame_deg: 10.0
       max_velocity_mps: 1.5
 
+    motion_ba:
+      enable: true
+      min_inliers: 12
+      max_iterations: 20
+      epsilon: 0.000001
+
     mapping:
       enable: true
       voxel_size: 0.05
@@ -40,10 +46,10 @@ stereo_tensor_pipeline:
       clear_current_cloud_on_tracking_lost: true
       keyframe_min_translation_m: 0.05
       keyframe_min_rotation_deg: 3.0
-      keyframe_min_inliers: 80
-      keyframe_max_reprojection_error_px: 2.5
+      keyframe_min_inliers: 30
+      keyframe_max_reprojection_error_px: 3.0
       keyframe_max_epipolar_error_px: 2.0
-      keyframe_min_points: 30
+      keyframe_min_points: 20
       clear_on_start: true
       clear_on_reset: true
       save_directory: /home/yusy/.ros/maps
@@ -55,12 +61,29 @@ stereo_tensor_pipeline:
       save_format: tum
       save_on_shutdown: false
 
+    visualization:
+      clear_on_start: true
+      startup_clear_repeats: 5
+
     loop_closure:
       enable: true
-      similarity_threshold: 0.88
-      min_keyframe_gap: 10
+      similarity_threshold: 0.92
+      min_keyframe_gap: 20
       max_candidates: 200
-      min_visual_inliers: 80
+      sliding_window_enable: true
+      sliding_window_size: 200
+      min_visual_inliers: 30
+      min_geometric_inliers: 30
+      max_reprojection_error_px: 3.0
+
+    pose_graph:
+      enable: true
+      optimize_on_loop: true
+      prior_sigma: 0.001
+      odom_translation_sigma: 0.08
+      odom_rotation_sigma: 0.08
+      loop_translation_sigma: 0.03
+      loop_rotation_sigma: 0.03
 
     calibration_diagnostics:
       enable: true
@@ -96,8 +119,11 @@ stereo_tensor_pipeline:
       flush_every: 10
 
     superpoint:
-      max_keypoints: 384
+      max_keypoints: 512
       keypoint_threshold: 0.005
+
+    deep:
+      matcher: auto # auto/lightglue/superglue
 
     superglue:
       match_threshold: 0.15

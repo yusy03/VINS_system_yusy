@@ -31,8 +31,6 @@ setup(
 		'ocams_node = ocams_ros2.ocams_node:main',
 		'yuv_test_node = ocams_ros2.yuv_test_node:main',
 		'ocams_bayer_split_node = ocams_ros2.ocams_bayer_split_node:main',
-		'ocams_imu_node = ocams_ros2.ocams_imu_node:main',
-		'ocams_static_tf_node = ocams_ros2.ocams_static_tf_node:main',
 	    ],
     },
 )
